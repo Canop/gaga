@@ -1,4 +1,5 @@
-### next
+<a name="v0.3.0"></a>
+### v0.3.0 - 2026/12/25
 - `completion` option of commands, to have branches or tags proposed for their arguments
 - `checkout` and `merge` commands, with `gco` and `gm` aliases, completing with branches and tags
 - `untag` command, completing with tags
