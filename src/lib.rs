@@ -1,5 +1,6 @@
 mod args;
 mod cli;
+mod complete;
 mod conf;
 mod db;
 mod display;
@@ -14,6 +15,7 @@ mod shell_text;
 pub use {
     args::*,
     cli::*,
+    complete::*,
     conf::*,
     db::*,
     display::*,

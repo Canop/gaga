@@ -51,6 +51,13 @@ pub enum Action {
     #[command(hide = true)]
     Enter { previous: PathBuf },
 
+    /// print the candidates for the last word of a command line
+    #[command(hide = true)]
+    Complete {
+        #[arg(last = true)]
+        words: Vec<OsString>,
+    },
+
     /// a command defined in the configuration
     #[command(external_subcommand)]
     Custom(Vec<OsString>),

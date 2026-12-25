@@ -40,10 +40,12 @@ pub fn run() -> GagaResult<()> {
             remember_and_print_status(&mut out, color, None, true)?;
         }
         Action::Repos => {
-            let db = Db::open()?;
-            forget_missing_repos(&db)?;
-            for repo in db.repos()? {
-                writeln!(out, "{}", repo.name())?;
+            write_repo_names(&mut out)?;
+        }
+        Action::Complete { words } => {
+            let completed = config.and_then(|config| complete(&mut out, &words, &config));
+            if let Err(e) = completed {
+                warn!("complete failed: {e}");
             }
         }
         Action::Jump { name } => {
@@ -90,6 +92,16 @@ fn enter<W: Write>(
         return Ok(());
     }
     remember_and_print_status(w, color, config?.max_listed_on_enter, false)
+}
+
+/// Write the names of the known repositories, last visited first
+pub fn write_repo_names<W: Write>(w: &mut W) -> GagaResult<()> {
+    let db = Db::open()?;
+    forget_missing_repos(&db)?;
+    for repo in db.repos()? {
+        writeln!(w, "{}", repo.name())?;
+    }
+    Ok(())
 }
 
 /// Remove from the global memory the repositories which don't exist anymore

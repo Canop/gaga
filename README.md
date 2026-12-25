@@ -59,10 +59,14 @@ It only adds what's missing, and tells what it does. Run it again after an updat
 | `gl` | `gg log` | `git log` as a graph |
 | `gla` | `gg log --branches --remotes` | the same with all branches |
 | `gps` | `gg push` | `git push` |
+| `gco` | `gg checkout` | `git checkout`, then status |
+| `gm` | `gg merge` | `git merge`, then status |
 | `ge` | `gg e` | open in `$EDITOR` |
 | `grm` | `gg rm` | delete, then status |
 
 Arguments which aren't numbers are given unchanged to the command: `ga -p 2`, `gd --stat`.
+
+The tab key completes the arguments of `gco` and `gm` with branches and tags, and the ones of the other commands with files. After `gg`, it completes the name of the command.
 
 The status is also printed on entering a repository, not when moving inside it.
 
@@ -81,6 +85,8 @@ To add a `gg blame` command with a `gbl` alias, add `gbl = "blame"` in the `[ali
     numbers = true
 
 `numbers = true` is what makes numbers replaced with files in the arguments.
+
+To have the tab key propose branches or tags instead of files for the arguments of a command, add `completion = ["branches"]`, `completion = ["tags"]`, or `completion = ["branches", "tags"]`.
 
 The aliases and the `c` function are set by `gaga init`: after having changed them, open a new shell or run `source ~/.zshrc` (or `source ~/.bashrc`).
 

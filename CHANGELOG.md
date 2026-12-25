@@ -1,3 +1,8 @@
+### next
+- `completion` option of commands, to have branches or tags proposed for their arguments
+- `checkout` and `merge` commands, with `gco` and `gm` aliases, completing with branches and tags
+- `untag` command, completing with tags
+- completion of the command name after `gg`
 
 <a name="v0.2.0"></a>
 ### v0.2.0 - 2026/11/22

@@ -104,8 +104,9 @@ pub fn init_script(
         let _ = writeln!(script, "alias {alias}='gg {target}'");
     }
     if let Some(name) = &config.jump_function {
-        script.push_str(&jump_script(shell, name));
+        script.push_str(&jump_script(name));
     }
+    script.push_str(&completion_script(shell, config));
     script.push_str(match shell {
         Shell::Bash => BASH_HOOK,
         Shell::Zsh => ZSH_HOOK,
@@ -181,12 +182,9 @@ fn test_shell_help_with_wide_chars() {
     );
 }
 
-/// Build the function jumping to a repository, and its completion
-fn jump_script(
-    shell: Shell,
-    name: &ShellName,
-) -> String {
-    let function = format!(
+/// Build the function jumping to a repository
+fn jump_script(name: &ShellName) -> String {
+    format!(
         r#"unalias {name} 2>/dev/null
 function {name} {{
     if [ $# -eq 0 ]; then
@@ -197,25 +195,44 @@ function {name} {{
     fi
 }}
 "#
-    );
-    let completion = match shell {
+    )
+}
+
+/// Build the function asking gaga the candidates for the word to
+/// complete, the shell completing with files when there's none, and
+/// make it the completion of `gg`, the jump function, and the aliases
+fn completion_script(
+    shell: Shell,
+    config: &Config,
+) -> String {
+    let mut names = "gg".to_string();
+    for name in config.jump_function.iter().chain(config.aliases.keys()) {
+        let _ = write!(names, " {name}");
+    }
+    match shell {
         Shell::Bash => format!(
-            r#"function _gaga_repos {{
+            r#"function _gaga_complete {{
+    local words=("${{COMP_WORDS[@]:0:COMP_CWORD+1}}")
     local IFS=$'\n'
-    COMPREPLY=($(compgen -W "$(gaga repos)" -- "${{COMP_WORDS[COMP_CWORD]}}"))
+    COMPREPLY=($(compgen -W "$(gaga complete -- "${{words[@]}}")" -- "${{COMP_WORDS[COMP_CWORD]}}"))
 }}
-complete -F _gaga_repos {name}
+complete -o default -F _gaga_complete {names}
 "#
         ),
         Shell::Zsh => format!(
-            r#"function _gaga_repos {{
-    compadd -- ${{(f)"$(gaga repos)"}}
+            r#"function _gaga_complete {{
+    local -a candidates
+    candidates=(${{(f)"$(gaga complete -- "${{(@)words[1,CURRENT]}}")"}})
+    if (( $#candidates )); then
+        compadd -- $candidates
+    else
+        _files
+    fi
 }}
 if (( $+functions[compdef] )); then
-    compdef _gaga_repos {name}
+    compdef _gaga_complete {names}
 fi
 "#
         ),
-    };
-    function + &completion
+    }
 }

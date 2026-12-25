@@ -45,6 +45,17 @@ pub struct CustomCommand {
     /// whether to print the status after the command
     #[serde(default)]
     pub status_after: bool,
+    /// what the shell proposes for the arguments: files when it's empty
+    #[serde(default)]
+    pub completion: Vec<Completion>,
+}
+
+/// A kind of candidates the shell can propose for the arguments of a command
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Completion {
+    Branches,
+    Tags,
 }
 
 impl Config {
@@ -139,6 +150,7 @@ fn test_tokens() {
         command: tokens.iter().map(|token| token.to_string()).collect(),
         numbers: false,
         status_after: false,
+        completion: Vec::new(),
     };
     let mut expanded = OsString::from("a");
     expanded.push(env::var_os("HOME").unwrap());

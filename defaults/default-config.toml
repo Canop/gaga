@@ -20,6 +20,8 @@ gc = "commit"
 gl = "log"
 gla = "log --branches --remotes"
 gps = "push"
+gco = "checkout"
+gm = "merge"
 ge = "e"
 grm = "rm"
 
@@ -28,6 +30,8 @@ grm = "rm"
 # With `numbers = true`, numbers and ranges in the args are replaced
 # with the files of the last status.
 # With `status_after = true`, the status is printed after the command.
+# `completion` tells what the tab key proposes for the arguments,
+# among "branches" and "tags". Without it, files are proposed.
 # `gg` without argument is `gg bare`.
 [commands.bare]
 command = ["gaga", "status"]
@@ -60,6 +64,21 @@ command = [
 
 [commands.push]
 command = ["git", "push"]
+
+[commands.checkout]
+command = ["git", "checkout"]
+numbers = true
+status_after = true
+completion = ["branches", "tags"]
+
+[commands.merge]
+command = ["git", "merge"]
+status_after = true
+completion = ["branches", "tags"]
+
+[commands.untag]
+command = ["git", "tag", "-d"]
+completion = ["tags"]
 
 [commands.e]
 command = ["$EDITOR"]
